@@ -31,6 +31,15 @@ OrderFulfillment:
     timeoutMs: 5000
 ```
 
+```mermaid
+flowchart TD
+    IE["OrderPlacedTrigger<br/>(initiating event)"] --> B["InventoryCheckBarrier"]
+    B -->|"SUCCESS 0.95<br/>items[*].qty > 0"| OP["ProcessPaymentOperation"]
+    B -->|"FAILURE 0.05<br/>default"| C1["OutOfStockConsequence"]
+    OP -->|"next"| C2["FulfillmentConsequence"]
+    OP -->|"onFailure"| C3["PaymentFailedConsequence"]
+```
+
 Branch probabilities 0.95 + 0.05 = 1.0 ✓.
 
 ### Retry and timeout
@@ -61,6 +70,13 @@ PaymentGatewayFailure:
   ChargeRejected:     λ = 0.00021, t = 24 → 1 − e^(−0.00021·24) ≈ 0.005027
 
 P = 1 − (1 − 0.008)(1 − 0.005027) ≈ 0.012987
+```
+
+```mermaid
+flowchart TB
+    TOP["PaymentGatewayFailure<br/>P ≈ 0.012987"] --> OR["GatewayUnavailableOrRejected (OR)"]
+    OR --> BE1["GatewayUnreachable<br/>p = 0.008"]
+    OR --> BE2["ChargeRejected<br/>λ = 0.00021, t = 24 → p ≈ 0.005027"]
 ```
 
 The compiler emits this as a Rust constant:

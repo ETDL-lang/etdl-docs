@@ -8,23 +8,16 @@ ETDL's core semantics (event trees, fault trees, ECEL) never assume where a prob
 
 ## Where it fits
 
-```
-ETDL document
-     │
-     ▼
-  Compiler ── generic Extension API (EtdlExtension) ── any future supplement
-     │
-     ▼
-Reliability Supplement
-     │
-     ▼
-Probability Provider ── literal | artifact ──▶ Resolved Probability (with provenance)
-     │
-     ▼
- Existing fault-tree evaluator (unchanged)
-     │
-     ▼
- Code generation
+```mermaid
+flowchart TB
+    D["ETDL document"] --> C["Compiler"]
+    C -->|"generic Extension API (EtdlExtension)"| F["any future supplement"]
+    C --> R["Reliability Supplement"]
+    R --> PP["Probability Provider"]
+    PP -->|"literal"| RP["Resolved Probability<br/>(with provenance)"]
+    PP -->|"artifact"| RP
+    RP --> FT["Existing fault-tree evaluator<br/>(unchanged)"]
+    FT --> CG["Code generation"]
 ```
 
 The extension mechanism itself is not reliability-specific — any future supplement (safety, security, another tree-event domain, like the Generic Tree Event Supplement already used for non-reliability trees) plugs in through the same `EtdlExtension` trait, without changing ETDL core.

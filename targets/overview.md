@@ -8,22 +8,21 @@ title: "Java, Python, Go & .NET Targets"
 
 ## The model
 
-```
-.etdl document
-     │
-     ▼
-etdl-parser → etdl-compiler (validate + resolve fault trees)
-     │
-     ▼
-etdl-core — the read-only, authoritative ETDL runtime (Rust)
-     │
-     ▼
-etdl-runtime-ffi — a stable, versioned C ABI
-     │
-     ├─▶ Java binding (java.lang.foreign)   → Java developer code
-     ├─▶ Python binding (ctypes)            → Python developer code
-     ├─▶ Go binding (cgo)                   → Go developer code
-     └─▶ .NET binding (P/Invoke)            → C# developer code
+```mermaid
+flowchart TB
+    S[".etdl document"] --> P["etdl-parser"]
+    P --> V["etdl-compiler<br/>validate + resolve fault trees"]
+    V --> RT["etdl-core<br/>the read-only, authoritative<br/>ETDL runtime (Rust)"]
+    RT --> FFI["etdl-runtime-ffi<br/>stable, versioned C ABI"]
+    FFI --> JB["Java binding<br/>(java.lang.foreign)"]
+    FFI --> PB["Python binding<br/>(ctypes)"]
+    FFI --> GB["Go binding<br/>(cgo)"]
+    FFI --> NB[".NET binding<br/>(P/Invoke)"]
+    JB --> JD["Java developer code"]
+    PB --> PD["Python developer code"]
+    GB --> GD["Go developer code"]
+    NB --> ND["C# developer code"]
+    V --> RG["RustCodeGenerator<br/>(--target rust, unchanged)"]
 ```
 
 Branch/SLA accounting, retry backoff sequencing, and ECEL `matches`/`in` evaluation are implemented exactly once, in `etdl-core`. Every target exposes that same implementation to developers in their native language — none of them re-implement it. The `rust` target is the one exception: generated Rust code links `etdl-core` directly (no FFI needed, since it's already Rust).
