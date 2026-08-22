@@ -1,0 +1,46 @@
+{
+  "$schema": "https://github.com/ETDL-lang/etdl-docs — category/article tree consumed by etdl-website's docs viewer",
+  "categories": [
+    {
+      "id": "getting-started",
+      "title": "Getting Started",
+      "articles": [
+        { "id": "installation", "title": "Installation", "path": "getting-started/installation.md" },
+        { "id": "quickstart", "title": "Quickstart: Your First .etdl Document", "path": "getting-started/quickstart.md" }
+      ]
+    },
+    {
+      "id": "vscode-extension",
+      "title": "VS Code Extension",
+      "articles": [
+        { "id": "vscode-overview", "title": "Features Overview", "path": "vscode-extension/overview.md" },
+        { "id": "vscode-commands", "title": "Commands & Settings Reference", "path": "vscode-extension/commands-and-views.md" }
+      ]
+    },
+    {
+      "id": "language-guide",
+      "title": "Language Guide",
+      "articles": [
+        { "id": "writing-etdl", "title": "Writing an ETDL Document", "path": "language-guide/writing-etdl.md" },
+        { "id": "event-fault-trees", "title": "Event Trees & Fault Trees", "path": "language-guide/event-trees-and-fault-trees.md" },
+        { "id": "ecel", "title": "ECEL Guard Expressions", "path": "language-guide/ecel-guard-expressions.md" },
+        { "id": "reliability-supplement", "title": "Reliability Supplement", "path": "language-guide/reliability-supplement.md" }
+      ]
+    },
+    {
+      "id": "cli-reference",
+      "title": "CLI Reference",
+      "articles": [
+        { "id": "cli-commands", "title": "Commands", "path": "cli-reference/commands.md" },
+        { "id": "error-codes", "title": "Diagnostic & Error Codes", "path": "cli-reference/error-codes.md" }
+      ]
+    },
+    {
+      "id": "targets",
+      "title": "Language Targets",
+      "articles": [
+        { "id": "targets-overview", "title": "Java, Python, Go & .NET Targets", "path": "targets/overview.md" }
+      ]
+    }
+  ]
+}
