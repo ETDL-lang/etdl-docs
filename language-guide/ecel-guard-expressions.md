@@ -21,6 +21,61 @@ literal          = number / string-literal / "true" / "false" / "null"
 
 A condition is a **single comparison** — boolean combinators (`&&`, `||`, `!`) and function calls are not part of the grammar. String literals have no escape sequences (an embedded `"` is impossible); numbers have no exponent notation.
 
+## Modeling compound guards: nested barriers, not `&&`/`||`
+
+This is a deliberate design tradeoff, not a missing feature — don't spend time looking for `&&` support, it isn't coming. Restricting a condition to a single comparison is exactly what makes ECEL provably total (no recursion, no unbounded regex, always terminates) and cleanly type-checkable against an AsyncAPI schema field-by-field. A boolean-expression sublanguage would give up that guarantee.
+
+The intended pattern for "payload valid **and** db pool available **and** circuit closed" is a **chain of barriers**, one condition per barrier, each `SUCCESS` branch flowing into the next check:
+
+```mermaid
+flowchart LR
+    B1["PayloadValidBarrier<br/>message.payload.amount_cents > 0"] -->|SUCCESS| B2["DbPoolBarrier<br/>db.pool_available > 0"]
+    B1 -->|FAILURE| F1["Consequence: Rejected"]
+    B2 -->|SUCCESS| B3["CircuitClosedBarrier<br/>circuit.is_closed == true"]
+    B2 -->|FAILURE| F2["Consequence: DbUnavailable"]
+    B3 -->|SUCCESS| OK["Operation: ProcessRequest"]
+    B3 -->|FAILURE| F3["Consequence: CircuitOpen"]
+```
+
+```yaml
+nodes:
+  PayloadValidBarrier:
+    type: barrier
+    branches:
+      - outcome: SUCCESS
+        condition: "message.payload.amount_cents > 0"
+        probability: 0.999
+        next: DbPoolBarrier
+      - outcome: FAILURE
+        condition: default
+        probability: 0.001
+        next: RejectedConsequence
+  DbPoolBarrier:
+    type: barrier
+    branches:
+      - outcome: SUCCESS
+        condition: "db.pool_available > 0"
+        probability: 0.995
+        next: CircuitClosedBarrier
+      - outcome: FAILURE
+        condition: default
+        probability: 0.005
+        next: DbUnavailableConsequence
+  CircuitClosedBarrier:
+    type: barrier
+    branches:
+      - outcome: SUCCESS
+        condition: "circuit.is_closed == true"
+        probability: 0.998
+        next: ProcessRequestOperation
+      - outcome: FAILURE
+        condition: default
+        probability: 0.002
+        next: CircuitOpenConsequence
+```
+
+This isn't just a workaround — it's usually a *better* model than one compound condition would have been: each failure mode gets its own named branch, its own probability, and its own consequence, instead of a single "AND failed for one of three reasons" branch that loses which reason actually fired. If you only need the combined pass-through probability, it composes the same way any independent chain does: `P(all three succeed) = 0.999 × 0.995 × 0.998`.
+
 ## Operators
 
 | Operator | Operands | Result |
