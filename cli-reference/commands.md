@@ -50,9 +50,22 @@ etdl analyze order-fulfillment.etdl
 etdl analyze service.etdl --dependencies deps.yaml --monte-carlo 20000 --seed 7
 ```
 
-Key options: `--dependencies <FILE>` (dependency-aware analysis: common-cause handling, importance, sensitivity), `--monte-carlo <N>` + `--seed <N>` (seeded uncertainty propagation), `--uncertainty <FILE>` (per-event sampling laws — `deterministic`, `uniform`, `beta`, `normal`, `lognormal`, `normal-from-interval`), `--level <L>` (interval level, default `0.95`), `--uncertainty-ranking`, `--output <FILE>`.
+Key options: `--dependencies <FILE>` (dependency-aware analysis: common-cause handling, importance, sensitivity), `--monte-carlo <N>` + `--seed <N>` (seeded uncertainty propagation), `--uncertainty <FILE>` (per-event sampling laws — `deterministic`, `uniform`, `beta`, `normal`, `lognormal`, `normal-from-interval`), `--level <L>` (interval level, default `0.95`), `--uncertainty-ranking`, `--output <FILE>`, `--library-path <DIR>` (repeatable; see [Libraries & Reuse](../language-guide/libraries-and-reuse.md)).
 
 Without `--dependencies`, independence is assumed and recorded as an explicit assumption in the result. A model declaring a dependency the evaluator can't represent is refused (`RA001`), never silently approximated.
+
+**`--monte-carlo` refuses to run if nothing in scope declares uncertainty** — that combination would produce a zero-width interval, a plausible-looking number that isn't actually the answer to "how much does this vary." Declare at least one input's law with `--uncertainty`, or pass `--allow-point-estimates` to run anyway. See [Diagnostic & Error Codes](error-codes.md#analysis-refusals) and [Reliability Supplement](../language-guide/reliability-supplement.md).
+
+## `etdl library list|resolve <FILE>`
+
+Inspect how a document's `libraries:` declarations resolve — `std.*` names a built-in module shipped in the binary; anything else resolves against `--library-path` search directories, then `<document-dir>/lib/<name>/lib.etdl`.
+
+```bash
+etdl library list
+etdl library resolve service.etdl --library-path ./shared-libs
+```
+
+`--library-path` is also accepted by `compile`, `validate`, and `analyze`. See [Libraries & Reuse](../language-guide/libraries-and-reuse.md).
 
 ## `etdl reliability compare <BEFORE> <AFTER>`
 

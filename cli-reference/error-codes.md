@@ -57,6 +57,7 @@ Structural problems: missing required fields, malformed references, an external 
 | Code | Rule |
 |---|---|
 | RA001 | a model declares a conditional probability or `depends-on` edge that dependency-aware analysis can't represent — refused rather than approximated with an independence answer |
+| RA013 | `--monte-carlo` requested but no basic event in scope declares uncertainty — refused (exit 1) rather than reporting a zero-width interval as a finding of certainty; opt in with `--allow-point-estimates` |
 
 ## Severity levels
 

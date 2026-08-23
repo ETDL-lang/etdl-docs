@@ -24,7 +24,8 @@
         { "id": "writing-etdl", "title": "Writing an ETDL Document", "path": "language-guide/writing-etdl.md" },
         { "id": "event-fault-trees", "title": "Event Trees & Fault Trees", "path": "language-guide/event-trees-and-fault-trees.md" },
         { "id": "ecel", "title": "ECEL Guard Expressions", "path": "language-guide/ecel-guard-expressions.md" },
-        { "id": "reliability-supplement", "title": "Reliability Supplement", "path": "language-guide/reliability-supplement.md" }
+        { "id": "reliability-supplement", "title": "Reliability Supplement", "path": "language-guide/reliability-supplement.md" },
+        { "id": "libraries-and-reuse", "title": "Libraries & Reuse", "path": "language-guide/libraries-and-reuse.md" }
       ]
     },
     {
